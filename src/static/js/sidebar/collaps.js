@@ -1,6 +1,6 @@
 const sidebars = document.querySelectorAll('.sidebar');
 const menuButton = document.querySelector('.menu');
-const phoneQuery = window.matchMedia('(max-width: 430px)');
+const phoneQuery = window.matchMedia('(max-width: 630px)');
 
 function syncSidebarForViewport() {
     sidebars.forEach((sidebar) => {

@@ -151,7 +151,7 @@ $header-h:  60px;
       background: transparent;
     }
 
-    @media screen and (max-width: 430px) {
+    @media screen and (max-width: 630px) {
       width: 100%;
       // Keep under the header so content can scroll when items overflow
       position: fixed;
@@ -239,7 +239,7 @@ $header-h:  60px;
     }
 
     // Phone — same text size, taller tap targets; sidebar scrolls if overflow
-    @media screen and (max-width: 430px) {
+    @media screen and (max-width: 630px) {
       padding: 1rem 0.85rem 1.75rem;
 
       .nav {
@@ -276,7 +276,7 @@ $header-h:  60px;
     height: calc(100vh - #{$header-h});
     transition: margin-left 0.3s ease;
 
-    @media screen and (max-width: 430px) {
+    @media screen and (max-width: 630px) {
       margin-left: 0;
       width: 100%;
     }
