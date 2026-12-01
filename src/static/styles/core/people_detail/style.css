@@ -205,6 +205,25 @@
   color: #2563EB;
 }
 
+.pd-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.55rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.pd-badge .material-symbols-outlined {
+  font-size: 0.9rem;
+}
+.pd-badge--phone {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
 .pd-meta {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -67,6 +67,12 @@
               {{ profile_user.get_user_type_display }}
               {% if profile_user.organization %} · {{ profile_user.organization.name }}{% endif %}
             </p>
+            {% if profile_user.allow_phone_login %}
+            <span class="pd-badge pd-badge--phone">
+              <span class="material-symbols-outlined" aria-hidden="true">smartphone</span>
+              Phone login
+            </span>
+            {% endif %}
           </div>
 
           <dl class="pd-meta">
@@ -109,11 +115,6 @@
             <span class="pd-info__icon" aria-hidden="true"><span class="material-symbols-outlined">lock</span></span>
             <span class="pd-info__label">Auth</span>
             <span class="pd-info__value">{{ profile_user.get_auth_method_display|default:profile_user.auth_method }}</span>
-          </li>
-          <li class="pd-info__row">
-            <span class="pd-info__icon" aria-hidden="true"><span class="material-symbols-outlined">smartphone</span></span>
-            <span class="pd-info__label">Phone login</span>
-            <span class="pd-info__value">{% if profile_user.allow_phone_login %}Allowed{% else %}Not allowed{% endif %}</span>
           </li>
           {% if profile_user.organization %}
           <li class="pd-info__row">
