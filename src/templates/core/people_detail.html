@@ -94,30 +94,6 @@
           </div>
         </dl>
 
-        <div class="pd-actions-row">
-          {% if profile_user.phone_number %}
-          <a href="tel:{{ profile_user.phone_number }}" class="td-btn td-btn--outline">
-            <span class="material-symbols-outlined">call</span>
-            Phone call
-          </a>
-          {% else %}
-          <button type="button" class="td-btn td-btn--outline" disabled>
-            <span class="material-symbols-outlined">call</span>
-            Phone call
-          </button>
-          {% endif %}
-          {% if profile_user.email %}
-          <a href="mailto:{{ profile_user.email }}" class="td-btn td-btn--outline">
-            <span class="material-symbols-outlined">mail</span>
-            Send email
-          </a>
-          {% else %}
-          <button type="button" class="td-btn td-btn--outline" disabled>
-            <span class="material-symbols-outlined">mail</span>
-            Send email
-          </button>
-          {% endif %}
-        </div>
       </div>
 
       <ul class="pd-info">
@@ -163,6 +139,55 @@
           <span class="pd-info__value">{{ profile_user.date_joined|date:"M d, Y" }}</span>
         </li>
       </ul>
+
+      <div class="pd-actions-bar" role="group" aria-label="Contact actions">
+        {% if profile_user.phone_number %}
+        <a href="tel:{{ profile_user.phone_number }}" class="td-btn td-btn--primary pd-actions-bar__call">
+          <span class="material-symbols-outlined">call</span>
+          Phone call
+        </a>
+        {% else %}
+        <button type="button" class="td-btn td-btn--primary pd-actions-bar__call" disabled>
+          <span class="material-symbols-outlined">call</span>
+          Phone call
+        </button>
+        {% endif %}
+
+        {% if profile_user.email %}
+        <a href="mailto:{{ profile_user.email }}" class="td-btn td-btn--outline pd-actions-bar__email">
+          <span class="material-symbols-outlined">mail</span>
+          Send email
+        </a>
+
+        <div class="dropup pd-actions-bar__menu">
+          <button type="button"
+                  class="td-btn td-btn--outline pd-actions-bar__menu-btn"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                  aria-label="More contact options">
+            <span class="material-symbols-outlined">more_vert</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end pd-actions-bar__dropdown">
+            <li>
+              <a class="dropdown-item" href="mailto:{{ profile_user.email }}">
+                <span class="material-symbols-outlined">mail</span>
+                Send email
+              </a>
+            </li>
+          </ul>
+        </div>
+        {% else %}
+        <button type="button" class="td-btn td-btn--outline pd-actions-bar__email" disabled>
+          <span class="material-symbols-outlined">mail</span>
+          Send email
+        </button>
+        <div class="pd-actions-bar__menu">
+          <button type="button" class="td-btn td-btn--outline pd-actions-bar__menu-btn" disabled aria-label="More contact options">
+            <span class="material-symbols-outlined">more_vert</span>
+          </button>
+        </div>
+        {% endif %}
+      </div>
     </aside>
 
     <div class="pd-side">

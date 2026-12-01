@@ -2,6 +2,11 @@
   font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
   padding-bottom: 2.5rem;
 }
+@media (max-width: 991.98px) {
+  .pd-page {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
 
 .pd-top {
   display: flex;
@@ -175,10 +180,17 @@
 }
 
 .pd-profile {
+  display: flex;
+  flex-direction: column;
   background: #fff;
   border-radius: 1rem;
   padding: 1.25rem 1.15rem 1.15rem;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (min-width: 992px) {
+  .pd-profile {
+    min-height: 100%;
+  }
 }
 
 .pd-profile__intro {
@@ -241,11 +253,89 @@
   color: #111827;
 }
 
-.pd-actions-row {
+.pd-actions-bar {
   display: flex;
-  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 1rem;
+}
+@media (max-width: 991.98px) {
+  .pd-actions-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1020;
+    margin: 0;
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    background: rgba(255, 255, 255, 0.96);
+    border-top: 1px solid #e5e7eb;
+    box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.06);
+    backdrop-filter: blur(8px);
+  }
+}
+
+.pd-actions-bar__call {
+  flex: 1 1 auto;
+  width: 100%;
+}
+@media (min-width: 992px) {
+  .pd-actions-bar__call {
+    flex: 0 0 auto;
+    width: auto;
+  }
+}
+
+.pd-actions-bar__email {
+  display: none;
+}
+@media (min-width: 992px) {
+  .pd-actions-bar__email {
+    display: inline-flex;
+  }
+}
+
+.pd-actions-bar__menu {
+  display: flex;
+  flex-shrink: 0;
+}
+@media (min-width: 992px) {
+  .pd-actions-bar__menu {
+    display: none;
+  }
+}
+
+.pd-actions-bar__menu-btn {
+  width: 2.75rem;
+  min-width: 2.75rem;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.pd-actions-bar__dropdown {
+  min-width: 11rem;
+  padding: 0.35rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+}
+.pd-actions-bar__dropdown .dropdown-item {
+  display: flex;
+  align-items: center;
   gap: 0.45rem;
-  margin-top: 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #111827;
+}
+.pd-actions-bar__dropdown .dropdown-item .material-symbols-outlined {
+  font-size: 1.05rem;
+  color: #6b7280;
+}
+.pd-actions-bar__dropdown .dropdown-item:hover, .pd-actions-bar__dropdown .dropdown-item:focus {
+  background: #f8fafc;
+  color: #111827;
 }
 
 .pd-info {
