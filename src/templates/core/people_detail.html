@@ -32,17 +32,6 @@
     People
   </a>
 
-  <header class="pd-top">
-    <div class="pd-top__text">
-      <h1 class="pd-top__title">User profile</h1>
-      <p class="pd-top__sub">
-        {{ profile_user.total_reported_tickets }} reported
-        {% if show_assigned_breakdown %} · {{ profile_user.total_assigned_tickets }} assigned{% endif %}
-        · {{ spaces_count }} space{{ spaces_count|pluralize }}
-      </p>
-    </div>
-  </header>
-
   <div class="td-toolbar pd-toolbar-mobile">
     <button type="button" class="td-btn td-btn--outline" data-td-drawer="overview">
       <span class="material-symbols-outlined">dashboard</span>
@@ -53,94 +42,95 @@
 
   <div class="pd-layout">
 
-    <aside class="pd-profile">
-      <div class="pd-profile__intro">
-        <div class="pd-avatar" aria-hidden="true">
-          {% if profile_user.first_name and profile_user.last_name %}
-            {{ profile_user.first_name|slice:":1"|upper }}{{ profile_user.last_name|slice:":1"|upper }}
-          {% elif profile_user.first_name %}
-            {{ profile_user.first_name|slice:":2"|upper }}
-          {% elif profile_user.email %}
-            {{ profile_user.email|slice:":2"|upper }}
-          {% elif profile_user.phone_number %}
-            {{ profile_user.phone_number|slice:"-2:" }}
-          {% else %}
-            U
+    <div class="pd-left">
+      <aside class="pd-profile">
+        <div class="pd-profile__intro">
+          <div class="pd-avatar" aria-hidden="true">
+            {% if profile_user.first_name and profile_user.last_name %}
+              {{ profile_user.first_name|slice:":1"|upper }}{{ profile_user.last_name|slice:":1"|upper }}
+            {% elif profile_user.first_name %}
+              {{ profile_user.first_name|slice:":2"|upper }}
+            {% elif profile_user.email %}
+              {{ profile_user.email|slice:":2"|upper }}
+            {% elif profile_user.phone_number %}
+              {{ profile_user.phone_number|slice:"-2:" }}
+            {% else %}
+              U
+            {% endif %}
+          </div>
+
+          <div class="pd-profile__who">
+            <h2 class="pd-profile__name">
+              {{ profile_user.get_full_name|default:profile_user.get_short_name|default:"No Name" }}
+            </h2>
+            <p class="pd-profile__role">
+              {{ profile_user.get_user_type_display }}
+              {% if profile_user.organization %} · {{ profile_user.organization.name }}{% endif %}
+            </p>
+          </div>
+
+          <dl class="pd-meta">
+            <div>
+              <dt>Registered</dt>
+              <dd>{{ profile_user.date_joined|date:"M d, Y" }}</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd>{% if profile_user.is_active %}Active{% else %}Inactive{% endif %}</dd>
+            </div>
+            <div>
+              <dt>Spaces</dt>
+              <dd>{{ spaces_count }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <ul class="pd-info">
+          {% if profile_user.email %}
+          <li class="pd-info__row">
+            <span class="pd-info__icon" aria-hidden="true"><span class="material-symbols-outlined">mail</span></span>
+            <span class="pd-info__label">Email</span>
+            <a href="mailto:{{ profile_user.email }}" class="pd-info__value td-text-link">{{ profile_user.email }}</a>
+          </li>
           {% endif %}
-        </div>
+          {% if profile_user.phone_number %}
+          <li class="pd-info__row">
+            <span class="pd-info__icon" aria-hidden="true"><span class="material-symbols-outlined">call</span></span>
+            <span class="pd-info__label">Phone</span>
+            <a href="tel:{{ profile_user.phone_number }}" class="pd-info__value td-text-link">{{ profile_user.phone_number }}</a>
+          </li>
+          {% endif %}
+          <li class="pd-info__row">
+            <span class="pd-info__icon" aria-hidden="true"><span class="material-symbols-outlined">badge</span></span>
+            <span class="pd-info__label">Role</span>
+            <span class="pd-info__value">{{ profile_user.get_user_type_display }}</span>
+          </li>
+          <li class="pd-info__row">
+            <span class="pd-info__icon" aria-hidden="true"><span class="material-symbols-outlined">lock</span></span>
+            <span class="pd-info__label">Auth</span>
+            <span class="pd-info__value">{{ profile_user.get_auth_method_display|default:profile_user.auth_method }}</span>
+          </li>
+          <li class="pd-info__row">
+            <span class="pd-info__icon" aria-hidden="true"><span class="material-symbols-outlined">smartphone</span></span>
+            <span class="pd-info__label">Phone login</span>
+            <span class="pd-info__value">{% if profile_user.allow_phone_login %}Allowed{% else %}Not allowed{% endif %}</span>
+          </li>
+          {% if profile_user.organization %}
+          <li class="pd-info__row">
+            <span class="pd-info__icon" aria-hidden="true"><span class="material-symbols-outlined">corporate_fare</span></span>
+            <span class="pd-info__label">Organization</span>
+            <span class="pd-info__value">{{ profile_user.organization.name }}</span>
+          </li>
+          {% endif %}
+          <li class="pd-info__row">
+            <span class="pd-info__icon" aria-hidden="true"><span class="material-symbols-outlined">calendar_month</span></span>
+            <span class="pd-info__label">Joined</span>
+            <span class="pd-info__value">{{ profile_user.date_joined|date:"M d, Y" }}</span>
+          </li>
+        </ul>
+      </aside>
 
-        <div class="pd-profile__who">
-          <h2 class="pd-profile__name">
-            {{ profile_user.get_full_name|default:profile_user.get_short_name|default:"No Name" }}
-          </h2>
-          <p class="pd-profile__role">
-            {{ profile_user.get_user_type_display }}
-            {% if profile_user.organization %} · {{ profile_user.organization.name }}{% endif %}
-          </p>
-        </div>
-
-        <dl class="pd-meta">
-          <div>
-            <dt>Registered</dt>
-            <dd>{{ profile_user.date_joined|date:"M d, Y" }}</dd>
-          </div>
-          <div>
-            <dt>Status</dt>
-            <dd>{% if profile_user.is_active %}Active{% else %}Inactive{% endif %}</dd>
-          </div>
-          <div>
-            <dt>Spaces</dt>
-            <dd>{{ spaces_count }}</dd>
-          </div>
-        </dl>
-
-      </div>
-
-      <ul class="pd-info">
-        {% if profile_user.email %}
-        <li class="pd-info__row">
-          <span class="pd-info__icon" aria-hidden="true"><span class="material-symbols-outlined">mail</span></span>
-          <span class="pd-info__label">Email</span>
-          <a href="mailto:{{ profile_user.email }}" class="pd-info__value td-text-link">{{ profile_user.email }}</a>
-        </li>
-        {% endif %}
-        {% if profile_user.phone_number %}
-        <li class="pd-info__row">
-          <span class="pd-info__icon" aria-hidden="true"><span class="material-symbols-outlined">call</span></span>
-          <span class="pd-info__label">Phone</span>
-          <a href="tel:{{ profile_user.phone_number }}" class="pd-info__value td-text-link">{{ profile_user.phone_number }}</a>
-        </li>
-        {% endif %}
-        <li class="pd-info__row">
-          <span class="pd-info__icon" aria-hidden="true"><span class="material-symbols-outlined">badge</span></span>
-          <span class="pd-info__label">Role</span>
-          <span class="pd-info__value">{{ profile_user.get_user_type_display }}</span>
-        </li>
-        <li class="pd-info__row">
-          <span class="pd-info__icon" aria-hidden="true"><span class="material-symbols-outlined">lock</span></span>
-          <span class="pd-info__label">Auth</span>
-          <span class="pd-info__value">{{ profile_user.get_auth_method_display|default:profile_user.auth_method }}</span>
-        </li>
-        <li class="pd-info__row">
-          <span class="pd-info__icon" aria-hidden="true"><span class="material-symbols-outlined">smartphone</span></span>
-          <span class="pd-info__label">Phone login</span>
-          <span class="pd-info__value">{% if profile_user.allow_phone_login %}Allowed{% else %}Not allowed{% endif %}</span>
-        </li>
-        {% if profile_user.organization %}
-        <li class="pd-info__row">
-          <span class="pd-info__icon" aria-hidden="true"><span class="material-symbols-outlined">corporate_fare</span></span>
-          <span class="pd-info__label">Organization</span>
-          <span class="pd-info__value">{{ profile_user.organization.name }}</span>
-        </li>
-        {% endif %}
-        <li class="pd-info__row">
-          <span class="pd-info__icon" aria-hidden="true"><span class="material-symbols-outlined">calendar_month</span></span>
-          <span class="pd-info__label">Joined</span>
-          <span class="pd-info__value">{{ profile_user.date_joined|date:"M d, Y" }}</span>
-        </li>
-      </ul>
-
-      <div class="pd-actions-bar" role="group" aria-label="Contact actions">
+      <section class="pd-actions-bar" aria-label="Contact actions">
         {% if profile_user.phone_number %}
         <a href="tel:{{ profile_user.phone_number }}" class="td-btn td-btn--primary pd-actions-bar__call">
           <span class="material-symbols-outlined">call</span>
@@ -187,8 +177,8 @@
           </button>
         </div>
         {% endif %}
-      </div>
-    </aside>
+      </section>
+    </div>
 
     <div class="pd-side">
       {% if can_manage_password or can_toggle_phone_login or can_delete_user %}
