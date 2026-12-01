@@ -1,0 +1,40 @@
+<div class="pd-tabs" data-pd-tabs>
+  <div class="pd-tabs__list" role="tablist" aria-label="Activity and spaces">
+    <button type="button"
+            class="pd-tabs__tab is-active"
+            role="tab"
+            id="{{ tab_prefix }}-tab-activity"
+            aria-selected="true"
+            aria-controls="{{ tab_prefix }}-panel-activity"
+            data-pd-tab="activity">
+      Activity
+    </button>
+    <button type="button"
+            class="pd-tabs__tab"
+            role="tab"
+            id="{{ tab_prefix }}-tab-spaces"
+            aria-selected="false"
+            aria-controls="{{ tab_prefix }}-panel-spaces"
+            data-pd-tab="spaces">
+      Spaces
+      {% if spaces_count %}<span class="td-count">{{ spaces_count }}</span>{% endif %}
+    </button>
+  </div>
+
+  <div class="pd-tabs__panel is-active"
+       role="tabpanel"
+       id="{{ tab_prefix }}-panel-activity"
+       aria-labelledby="{{ tab_prefix }}-tab-activity"
+       data-pd-panel="activity">
+    {% include "core/partials/people_activity.html" %}
+  </div>
+
+  <div class="pd-tabs__panel"
+       role="tabpanel"
+       id="{{ tab_prefix }}-panel-spaces"
+       aria-labelledby="{{ tab_prefix }}-tab-spaces"
+       data-pd-panel="spaces"
+       hidden>
+    {% include "core/partials/people_spaces.html" %}
+  </div>
+</div>

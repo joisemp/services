@@ -45,6 +45,10 @@ urlpatterns = [
     path('people/toggle-phone-login/',
          views.TogglePhoneLoginView.as_view(),
          name='toggle_phone_login'),
+
+    path('people/<slug:user_slug>/',
+         views.PeopleDetailView.as_view(),
+         name='people_detail'),
     
     path('updates/', 
          views.UpdateListView.as_view(), 

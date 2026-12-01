@@ -1,0 +1,77 @@
+{% with ticket_detail_url="ticket_management:central_admin:ticket_detail" %}
+<div class="pd-filters" aria-label="Ticket filters">
+  <a href="{% url ticket_list_url %}?reporter={{ user_param }}" class="pd-filter">
+    Reported <strong>{{ profile_user.total_reported_tickets }}</strong>
+  </a>
+  {% if show_assigned_breakdown %}
+  <a href="{% url ticket_list_url %}?assignee={{ user_param }}" class="pd-filter">
+    Assigned <strong>{{ profile_user.total_assigned_tickets }}</strong>
+  </a>
+  <a href="{% url ticket_list_url %}?assignee={{ user_param }}&status=in_progress" class="pd-filter">
+    In progress <strong>{{ profile_user.in_progress_tickets_count }}</strong>
+  </a>
+  <a href="{% url ticket_list_url %}?assignee={{ user_param }}&status=resolved" class="pd-filter">
+    Resolved <strong>{{ profile_user.resolved_tickets_count }}</strong>
+  </a>
+  {% else %}
+  <a href="{% url ticket_list_url %}?reporter={{ user_param }}&status=resolved" class="pd-filter">
+    Resolved <strong>{{ profile_user.resolved_reported_tickets_count }}</strong>
+  </a>
+  {% endif %}
+</div>
+
+{% if activities %}
+<ol class="pd-timeline">
+  {% for activity in activities %}
+  <li class="pd-timeline__item">
+    <span class="pd-timeline__dot" aria-hidden="true"></span>
+    <div class="pd-timeline__body">
+      <div class="pd-timeline__meta">
+        <span class="pd-timeline__type">
+          {% if activity.get_activity_type_display %}
+            {{ activity.get_activity_type_display }}
+          {% else %}
+            {{ activity.activity_type|title }}
+          {% endif %}
+        </span>
+        <time class="pd-timeline__when" datetime="{{ activity.created_at|date:'c' }}">
+          {{ activity.created_at|date:"M d, Y" }}
+          <span>{{ activity.created_at|date:"g:i A" }}</span>
+        </time>
+      </div>
+
+      {% if activity.ticket %}
+      <a href="{% url ticket_detail_url ticket_slug=activity.ticket.slug %}" class="pd-timeline__title">
+        {{ activity.ticket.ticket_id|default:activity.ticket.title }}
+      </a>
+      {% if activity.ticket.title and activity.ticket.ticket_id %}
+      <p class="pd-timeline__ticket-title">{{ activity.ticket.title }}</p>
+      {% endif %}
+      {% else %}
+      <h3 class="pd-timeline__title pd-timeline__title--static">Ticket activity</h3>
+      {% endif %}
+
+      {% if activity.description %}
+      <p class="pd-timeline__text">{{ activity.description }}</p>
+      {% endif %}
+
+      <p class="pd-timeline__actor">
+        {% if activity.user_id == profile_user.id %}
+          by this user
+        {% elif activity.user %}
+          by {{ activity.user.get_full_name|default:activity.user.get_short_name|default:activity.user.email|default:activity.user.phone_number }}
+        {% else %}
+          by System
+        {% endif %}
+      </p>
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+{% if activities|length >= activities_limit %}
+<p class="td-quiet td-quiet--top">Showing latest {{ activities_limit }} events</p>
+{% endif %}
+{% else %}
+<p class="td-quiet">No ticket activity yet for this person.</p>
+{% endif %}
+{% endwith %}

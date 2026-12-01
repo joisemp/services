@@ -289,17 +289,30 @@ class User(AbstractBaseUser, PermissionsMixin):
         # Hash the PIN using Django's password hasher
         self.pin = make_password(raw_pin)
     
+    def ensure_slug(self, *, save=True):
+        """Generate and optionally persist a slug when missing."""
+        if self.slug:
+            return self.slug
+
+        if self.email:
+            base_slug = slugify(self.email.split('@')[0])
+        elif self.phone_number:
+            base_slug = slugify(self.phone_number.replace('+', '').replace('-', ''))
+        else:
+            base_slug = f"user-{self.id or 'new'}"
+
+        if not base_slug:
+            base_slug = f"user-{self.id or 'new'}"
+
+        self.slug = generate_unique_slug(self, base_slug)
+        if save and self.pk:
+            super().save(update_fields=['slug'])
+        return self.slug
+
     def save(self, *args, **kwargs):
         """Generate slug on save if not present"""
         if not self.slug:
-            # Use email or phone number as base for slug
-            if self.email:
-                base_slug = slugify(self.email.split('@')[0])
-            elif self.phone_number:
-                base_slug = slugify(self.phone_number.replace('+', '').replace('-', ''))
-            else:
-                base_slug = f"user-{self.id or 'new'}"
-            self.slug = generate_unique_slug(self, base_slug)
+            self.ensure_slug(save=False)
         super().save(*args, **kwargs)
     
     def check_pin(self, raw_pin):

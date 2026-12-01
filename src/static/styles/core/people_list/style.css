@@ -565,6 +565,8 @@ tr {
   cursor: pointer;
   background: #fff;
   transition: background 0.12s, border-color 0.12s;
+  text-decoration: none;
+  color: inherit;
   display: flex;
   align-items: center;
   gap: 0.85rem;

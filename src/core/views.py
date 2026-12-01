@@ -83,6 +83,15 @@ class PeopleListView(CentralAdminOnlyAccessMixin, ListView):
 
         # Filter users by the central admin's organization and only show active users
         admin_organization = self.request.user.organization
+
+        # Backfill missing slugs so profile URLs never resolve to /people/None/
+        missing_slug_users = User.objects.filter(
+            organization=admin_organization,
+            is_active=True,
+        ).filter(Q(slug__isnull=True) | Q(slug=''))
+        for user in missing_slug_users.iterator():
+            user.ensure_slug()
+
         queryset = User.objects.filter(
             organization=admin_organization,
             is_active=True
@@ -187,6 +196,92 @@ class PeopleCreateView(CentralAdminOnlyAccessMixin, CreateView):
                 )
         
         return redirect(self.get_success_url())
+
+
+class PeopleDetailView(CentralAdminOnlyAccessMixin, DetailView):
+    """
+    View to display a user profile for central admins within the same organization.
+    """
+    model = User
+    template_name = 'core/people_detail.html'
+    context_object_name = 'profile_user'
+    slug_field = 'slug'
+    slug_url_kwarg = 'user_slug'
+
+    def get_queryset(self):
+        from django.db.models import Count, Q
+
+        admin_organization = self.request.user.organization
+        return User.objects.filter(
+            organization=admin_organization,
+            is_active=True,
+        ).select_related('organization').prefetch_related('spaces').annotate(
+            total_reported_tickets=Count('reported_tickets', distinct=True),
+            total_assigned_tickets=Count('assigned_tickets', distinct=True),
+            resolved_reported_tickets_count=Count(
+                'reported_tickets',
+                filter=Q(reported_tickets__status='resolved'),
+                distinct=True,
+            ),
+            open_tickets_count=Count(
+                'assigned_tickets',
+                filter=Q(assigned_tickets__status='open'),
+                distinct=True,
+            ),
+            in_progress_tickets_count=Count(
+                'assigned_tickets',
+                filter=Q(assigned_tickets__status='in_progress'),
+                distinct=True,
+            ),
+            resolved_tickets_count=Count(
+                'assigned_tickets',
+                filter=Q(assigned_tickets__status='resolved'),
+                distinct=True,
+            ),
+            closed_tickets_count=Count(
+                'assigned_tickets',
+                filter=Q(assigned_tickets__status='closed'),
+                distinct=True,
+            ),
+        )
+
+    def get_context_data(self, **kwargs):
+        from django.db.models import Q
+        from ticket_management.models import TicketActivity
+
+        context = super().get_context_data(**kwargs)
+        user = self.object
+        spaces = user.spaces.all().order_by('name')
+        context['spaces'] = spaces
+        context['spaces_count'] = spaces.count()
+
+        context['show_assigned_breakdown'] = user.user_type in ('maintainer', 'supervisor')
+        context['can_manage_password'] = (
+            user.auth_method == 'email' and user.user_type != 'general_user'
+        )
+        context['can_toggle_phone_login'] = (
+            user.user_type != 'central_admin' and bool(user.phone_number)
+        )
+        context['can_delete_user'] = (
+            not user.is_superuser and user.id != self.request.user.id
+        )
+
+        org = self.request.user.organization
+        activity_limit = 20
+        activities = (
+            TicketActivity.objects.filter(ticket__org=org)
+            .filter(
+                Q(user=user)
+                | Q(ticket__reporter=user)
+                | Q(ticket__assigned_to=user)
+            )
+            .select_related('ticket', 'user')
+            .distinct()
+            .order_by('-created_at')[:activity_limit]
+        )
+        context['activities'] = list(activities)
+        context['activities_limit'] = activity_limit
+        return context
 
 
 class CustomLoginView(RedirectLoggedinUsers, FormView):
