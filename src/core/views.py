@@ -260,7 +260,8 @@ class PeopleDetailView(CentralAdminOnlyAccessMixin, DetailView):
             user.auth_method == 'email' and user.user_type != 'general_user'
         )
         context['can_toggle_phone_login'] = (
-            user.user_type != 'central_admin' and bool(user.phone_number)
+            user.user_type not in ('central_admin', 'space_admin')
+            and bool(user.phone_number)
         )
         context['can_delete_user'] = (
             not user.is_superuser and user.id != self.request.user.id
@@ -953,10 +954,10 @@ class TogglePhoneLoginView(CentralAdminOnlyAccessMixin, View):
                 'message': 'You can only update users in your organization'
             }, status=403)
 
-        if user.user_type == 'central_admin':
+        if user.user_type in ('central_admin', 'space_admin'):
             return JsonResponse({
                 'success': False,
-                'message': 'Phone login toggle is not available for central admin users'
+                'message': 'Phone login toggle is not available for central admin or space admin users'
             }, status=400)
 
         if not user.phone_number:

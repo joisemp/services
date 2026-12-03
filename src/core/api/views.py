@@ -147,9 +147,9 @@ class PeopleTogglePhoneLoginView(APIView):
             organization=request.user.organization,
             is_active=True,
         )
-        if user.user_type == 'central_admin':
+        if user.user_type in ('central_admin', 'space_admin'):
             return Response(
-                {'detail': 'Phone login toggle is not available for central admin users.'},
+                {'detail': 'Phone login toggle is not available for central admin or space admin users.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         if not user.phone_number:

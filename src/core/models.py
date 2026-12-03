@@ -309,12 +309,6 @@ class User(AbstractBaseUser, PermissionsMixin):
             super().save(update_fields=['slug'])
         return self.slug
 
-    def save(self, *args, **kwargs):
-        """Generate slug on save if not present"""
-        if not self.slug:
-            self.ensure_slug(save=False)
-        super().save(*args, **kwargs)
-    
     def check_pin(self, raw_pin):
         """
         Check if the provided PIN matches the stored PIN
@@ -350,6 +344,10 @@ class User(AbstractBaseUser, PermissionsMixin):
         # General users can use either phone or email, but others must use email
         if self.user_type != 'general_user':
             self.auth_method = 'email'
+
+        # Central and space admins must use email login — never passwordless phone login
+        if self.user_type in ('central_admin', 'space_admin'):
+            self.allow_phone_login = False
         
         # Validation based on authentication method
         if self.auth_method == 'phone':
@@ -374,6 +372,12 @@ class User(AbstractBaseUser, PermissionsMixin):
             raise ValidationError('Superusers without a role cannot have a PIN')
     
     def save(self, *args, **kwargs):
+        """Generate slug, enforce admin phone-login rules, then optionally validate."""
+        if not self.slug:
+            self.ensure_slug(save=False)
+        # Keep admin phone-login disabled even when validation is skipped
+        if self.user_type in ('central_admin', 'space_admin'):
+            self.allow_phone_login = False
         # Only run full_clean if not explicitly skipped
         if not kwargs.pop('skip_validation', False):
             self.full_clean()
