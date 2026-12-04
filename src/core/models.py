@@ -220,13 +220,6 @@ class User(AbstractBaseUser, PermissionsMixin):
         help_text="Warehouses this user has access to (optional)"
     )
     
-    # Firebase Cloud Messaging token for push notifications
-    fcm_token = models.TextField(
-        blank=True,
-        null=True,
-        help_text="Firebase Cloud Messaging token for push notifications"
-    )
-    
     # Slug field for URL-friendly user identification
     slug = models.SlugField(unique=True, blank=True, null=True)
     

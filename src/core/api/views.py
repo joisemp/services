@@ -1,4 +1,4 @@
-"""API views for people, spaces, updates, organization, and FCM."""
+"""API views for people, spaces, updates, organization, and Web Push."""
 from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
@@ -15,11 +15,11 @@ from rest_framework.views import APIView
 from core.api.openapi import detail_response, error_responses
 from core.api.permissions import IsCentralAdmin, IsCentralOrSpaceAdmin, IsSpaceAdmin
 from core.api.serializers import (
-    FCMTokenSerializer,
     OrganizationSerializer,
     PeopleCreateSerializer,
     PeopleListSerializer,
     PeopleUpdateSerializer,
+    PushSubscriptionSerializer,
     SpaceSerializer,
     SpaceSwitchSerializer,
     SpaceUserAddSerializer,
@@ -300,15 +300,15 @@ class OrganizationMeView(APIView):
 
 @extend_schema(
     tags=['Devices'],
-    summary='Register FCM token',
-    request=FCMTokenSerializer,
-    responses={200: detail_response('Registered', 'ok', {'detail': 'FCM token registered.'}), **error_responses(401)},
+    summary='Register Web Push subscription',
+    request=PushSubscriptionSerializer,
+    responses={200: detail_response('Registered', 'ok', {'detail': 'Push subscription registered.'}), **error_responses(401)},
 )
-class RegisterFCMTokenAPIView(APIView):
+class RegisterPushSubscriptionAPIView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request):
-        serializer = FCMTokenSerializer(data=request.data, context={'request': request})
+        serializer = PushSubscriptionSerializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
         serializer.save()
-        return Response({'detail': 'FCM token registered.'})
+        return Response({'detail': 'Push subscription registered.'})

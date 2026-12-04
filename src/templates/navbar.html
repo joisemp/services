@@ -9,7 +9,41 @@
             <img src="{% static 'images/logo.svg' %}" alt="Services">
         </div>
 
-        <div class="profile">
+        <div class="header-actions">
+            <div class="dropdown">
+                <button type="button"
+                        class="notif-bell dropdown-toggle"
+                        id="notification-bell"
+                        data-bs-toggle="dropdown"
+                        data-bs-auto-close="outside"
+                        aria-expanded="false"
+                        aria-label="Notifications">
+                    <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+                    <span id="notification-unread-badge-wrap"
+                          hx-get="{% url 'notifications:unread_count' %}?format=html"
+                          hx-trigger="load, every 30s"
+                          hx-swap="innerHTML">
+                        <span id="notification-unread-badge" class="notif-badge" hidden></span>
+                    </span>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end notif-dropdown" aria-labelledby="notification-bell">
+                    <div class="notif-dropdown__head">
+                        <span>Notifications</span>
+                        <button type="button" class="btn btn-link btn-sm p-0" id="notif-mark-all-read">Mark all read</button>
+                    </div>
+                    <div id="notification-dropdown-list"
+                         hx-get="{% url 'notifications:recent' %}?format=html"
+                         hx-trigger="load, every 30s, revealed"
+                         hx-swap="innerHTML">
+                        <div class="notif-dropdown__empty">Loading…</div>
+                    </div>
+                    <div class="notif-dropdown__footer">
+                        <a href="{% url 'notifications:inbox' %}">View all</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile">
             <div class="dropdown">
                 <button type="button" class="dropdown-toggle np-trigger" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" aria-label="Account menu">
                     <div class="profile-meta">
@@ -92,6 +126,36 @@
                     </div>
                 </div>
             </div>
+            </div>
         </div>
     </div>
 </header>
+<script>
+(function () {
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+    const markAll = document.getElementById('notif-mark-all-read');
+    if (markAll) {
+        markAll.addEventListener('click', async () => {
+            await fetch('{% url "notifications:mark_all_read" %}', {
+                method: 'POST',
+                headers: { 'X-CSRFToken': csrf || '', 'Content-Type': 'application/json' },
+                body: '{}',
+            });
+            if (window.htmx) {
+                htmx.trigger('#notification-unread-badge-wrap', 'load');
+                htmx.trigger('#notification-dropdown-list', 'load');
+            }
+        });
+    }
+    document.getElementById('notification-dropdown-list')?.addEventListener('click', (e) => {
+        const link = e.target.closest('[data-notif-id]');
+        if (!link) return;
+        const id = link.getAttribute('data-notif-id');
+        fetch(`/notifications/api/${id}/read/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrf || '', 'Content-Type': 'application/json' },
+            body: '{}',
+        });
+    });
+})();
+</script>

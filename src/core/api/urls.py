@@ -7,7 +7,7 @@ from core.api.views import (
     PeopleListCreateView,
     PeopleRegeneratePasswordView,
     PeopleTogglePhoneLoginView,
-    RegisterFCMTokenAPIView,
+    RegisterPushSubscriptionAPIView,
     SpaceAddUsersView,
     SpaceDetailView,
     SpaceListCreateView,
@@ -30,5 +30,5 @@ urlpatterns = [
     path('spaces/<slug:slug>/users/', SpaceAddUsersView.as_view(), name='space-add-users'),
     path('spaces/<slug:slug>/users/<slug:user_slug>/', SpaceRemoveUserView.as_view(), name='space-remove-user'),
     path('updates/', UpdateListView.as_view(), name='update-list'),
-    path('devices/fcm-token/', RegisterFCMTokenAPIView.as_view(), name='fcm-token'),
+    path('devices/push-subscription/', RegisterPushSubscriptionAPIView.as_view(), name='push-subscription'),
 ]

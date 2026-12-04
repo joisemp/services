@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="{% static 'styles/components/form-submit-handler.css' %}">
     <link rel="stylesheet" href="{% static 'styles/components/loading-progress.css' %}">
     <link rel="stylesheet" href="{% static 'styles/components/navbar.css' %}">
+    <link rel="stylesheet" href="{% static 'styles/components/notifications.css' %}">
     <script src="{% static 'utils/htmx/htmx.min.js' %}"></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
     <link href="{% static 'utils/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
@@ -51,15 +52,12 @@
 
     </div>
     
-    <!-- Firebase Cloud Messaging Scripts -->
     <script>
         window.PWA_NOTIFICATION_ICON = "{% static 'images/notification-icon.png' %}";
         window.PWA_NOTIFICATION_BADGE = "{% static 'images/notification-badge.png' %}";
     </script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js"></script>
-    <script src="{% static 'js/fcm-token-manager.js' %}"></script>
-    
+    <script src="{% static 'js/push-manager.js' %}"></script>
+
     {% block scripts %}{% endblock scripts %}
     <script src="{% static 'js/pwa-register.js' %}"></script>
     <script src="{% static 'js/components/loading-progress.js' %}"></script>

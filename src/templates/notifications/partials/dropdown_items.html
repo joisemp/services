@@ -1,0 +1,13 @@
+{% if notifications %}
+{% for n in notifications %}
+<a href="{{ n.click_path|default:'#' }}"
+   class="notif-dropdown__item {% if not n.is_read %}notif-dropdown__item--unread{% endif %}"
+   data-notif-id="{{ n.id }}">
+    <span class="notif-dropdown__title">{{ n.title }}</span>
+    {% if n.body %}<span class="notif-dropdown__body">{{ n.body }}</span>{% endif %}
+    <span class="notif-dropdown__time">{{ n.created_at|timesince }} ago</span>
+</a>
+{% endfor %}
+{% else %}
+<div class="notif-dropdown__empty">No notifications</div>
+{% endif %}
