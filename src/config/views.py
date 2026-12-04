@@ -59,12 +59,12 @@ class WebManifestView(View):
 
 class ServiceWorkerView(View):
     """
-    Serve the combined PWA + FCM service worker from the root path.
-    Service workers need to be served from the app origin with full scope.
+    Serve the combined PWA + Web Push service worker from the app origin
+    so it can claim full scope (/).
     """
 
     def get(self, request):
-        sw_path = os.path.join(settings.BASE_DIR, "static", "js", "firebase-messaging-sw.js")
+        sw_path = os.path.join(settings.BASE_DIR, "static", "js", "sw.js")
 
         try:
             with open(sw_path, "r", encoding="utf-8") as f:

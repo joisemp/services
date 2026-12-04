@@ -1,0 +1,543 @@
+{% extends "sidebar_base.html" %}
+
+{% load static %}
+
+{% block title %}{{ profile_user.get_full_name|default:profile_user.get_short_name|default:"User" }} — Profile{% endblock title %}
+
+{% block styles %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'styles/ticket_management/ticket_detail/style.css' %}">
+<link rel="stylesheet" href="{% static 'styles/core/people_detail/style.css' %}">
+{% endblock styles %}
+
+{% block navbar %}
+{% include "navbar.html" %}
+{% endblock navbar %}
+
+{% block sidebar %}
+{% include "central_admin/sidebar.html" %}
+{% endblock sidebar %}
+
+{% block content %}
+{% with ticket_list_url="ticket_management:central_admin:ticket_list" user_param=profile_user.slug %}
+<div class="td-page pd-page"
+     data-user-id="{{ profile_user.id }}"
+     data-user-name="{{ profile_user.get_full_name|default:profile_user.get_short_name|default:'User' }}"
+     data-allow-phone-login="{% if profile_user.allow_phone_login %}true{% else %}false{% endif %}">
+
+  <a href="{% url 'core:people_list' %}" class="td-back">
+    <span class="material-symbols-outlined">arrow_back</span>
+    People
+  </a>
+
+  <div class="td-toolbar pd-toolbar-mobile">
+    <button type="button" class="td-btn td-btn--outline" data-td-drawer="overview">
+      <span class="material-symbols-outlined">dashboard</span>
+      Activity & Spaces
+      {% if spaces_count %}<span class="td-count">{{ spaces_count }}</span>{% endif %}
+    </button>
+  </div>
+
+  <div class="pd-layout">
+
+    <div class="pd-left">
+      <aside class="pd-profile">
+        <div class="pd-profile__intro">
+          <div class="pd-avatar" aria-hidden="true">
+            {% if profile_user.first_name and profile_user.last_name %}
+              {{ profile_user.first_name|slice:":1"|upper }}{{ profile_user.last_name|slice:":1"|upper }}
+            {% elif profile_user.first_name %}
+              {{ profile_user.first_name|slice:":2"|upper }}
+            {% elif profile_user.email %}
+              {{ profile_user.email|slice:":2"|upper }}
+            {% elif profile_user.phone_number %}
+              {{ profile_user.phone_number|slice:"-2:" }}
+            {% else %}
+              U
+            {% endif %}
+          </div>
+
+          <div class="pd-profile__who">
+            <h2 class="pd-profile__name">
+              {{ profile_user.get_full_name|default:profile_user.get_short_name|default:"No Name" }}
+            </h2>
+            <p class="pd-profile__role">
+              {{ profile_user.get_user_type_display }}
+              {% if profile_user.organization %} · {{ profile_user.organization.name }}{% endif %}
+            </p>
+            {% if profile_user.allow_phone_login %}
+            <span class="pd-badge pd-badge--phone">
+              <span class="material-symbols-outlined" aria-hidden="true">smartphone</span>
+              Phone login
+            </span>
+            {% endif %}
+          </div>
+
+          <dl class="pd-meta">
+            <div>
+              <dt>Registered</dt>
+              <dd>{{ profile_user.date_joined|date:"M d, Y" }}</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd>{% if profile_user.is_active %}Active{% else %}Inactive{% endif %}</dd>
+            </div>
+            <div>
+              <dt>Spaces</dt>
+              <dd>{{ spaces_count }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <ul class="pd-info">
+          {% if profile_user.email %}
+          <li class="pd-info__row">
+            <span class="pd-info__icon" aria-hidden="true"><span class="material-symbols-outlined">mail</span></span>
+            <span class="pd-info__label">Email</span>
+            <a href="mailto:{{ profile_user.email }}" class="pd-info__value td-text-link">{{ profile_user.email }}</a>
+          </li>
+          {% endif %}
+          {% if profile_user.phone_number %}
+          <li class="pd-info__row">
+            <span class="pd-info__icon" aria-hidden="true"><span class="material-symbols-outlined">call</span></span>
+            <span class="pd-info__label">Phone</span>
+            <a href="tel:{{ profile_user.phone_number }}" class="pd-info__value td-text-link">{{ profile_user.phone_number }}</a>
+          </li>
+          {% endif %}
+          <li class="pd-info__row">
+            <span class="pd-info__icon" aria-hidden="true"><span class="material-symbols-outlined">badge</span></span>
+            <span class="pd-info__label">Role</span>
+            <span class="pd-info__value">{{ profile_user.get_user_type_display }}</span>
+          </li>
+          <li class="pd-info__row">
+            <span class="pd-info__icon" aria-hidden="true"><span class="material-symbols-outlined">lock</span></span>
+            <span class="pd-info__label">Auth</span>
+            <span class="pd-info__value">{{ profile_user.get_auth_method_display|default:profile_user.auth_method }}</span>
+          </li>
+          {% if profile_user.organization %}
+          <li class="pd-info__row">
+            <span class="pd-info__icon" aria-hidden="true"><span class="material-symbols-outlined">corporate_fare</span></span>
+            <span class="pd-info__label">Organization</span>
+            <span class="pd-info__value">{{ profile_user.organization.name }}</span>
+          </li>
+          {% endif %}
+          <li class="pd-info__row">
+            <span class="pd-info__icon" aria-hidden="true"><span class="material-symbols-outlined">calendar_month</span></span>
+            <span class="pd-info__label">Joined</span>
+            <span class="pd-info__value">{{ profile_user.date_joined|date:"M d, Y" }}</span>
+          </li>
+        </ul>
+      </aside>
+
+      <section class="pd-actions-bar" aria-label="Contact actions">
+        {% if profile_user.phone_number %}
+        <a href="tel:{{ profile_user.phone_number }}" class="td-btn td-btn--primary pd-actions-bar__call">
+          <span class="material-symbols-outlined">call</span>
+          Phone call
+        </a>
+        {% else %}
+        <button type="button" class="td-btn td-btn--primary pd-actions-bar__call" disabled>
+          <span class="material-symbols-outlined">call</span>
+          Phone call
+        </button>
+        {% endif %}
+
+        {% if profile_user.email %}
+        <a href="mailto:{{ profile_user.email }}" class="td-btn td-btn--outline pd-actions-bar__email">
+          <span class="material-symbols-outlined">mail</span>
+          Send email
+        </a>
+
+        <div class="dropup pd-actions-bar__menu">
+          <button type="button"
+                  class="td-btn td-btn--outline pd-actions-bar__menu-btn"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                  aria-label="More contact options">
+            <span class="material-symbols-outlined">more_vert</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end pd-actions-bar__dropdown">
+            <li>
+              <a class="dropdown-item" href="mailto:{{ profile_user.email }}">
+                <span class="material-symbols-outlined">mail</span>
+                Send email
+              </a>
+            </li>
+          </ul>
+        </div>
+        {% else %}
+        <button type="button" class="td-btn td-btn--outline pd-actions-bar__email" disabled>
+          <span class="material-symbols-outlined">mail</span>
+          Send email
+        </button>
+        <div class="pd-actions-bar__menu">
+          <button type="button" class="td-btn td-btn--outline pd-actions-bar__menu-btn" disabled aria-label="More contact options">
+            <span class="material-symbols-outlined">more_vert</span>
+          </button>
+        </div>
+        {% endif %}
+      </section>
+    </div>
+
+    <div class="pd-side">
+      {% if can_manage_password or can_toggle_phone_login or can_delete_user %}
+      <aside class="pd-account" aria-labelledby="pd-account-title">
+        <h3 id="pd-account-title" class="pd-account__title">Account</h3>
+
+        {% if can_manage_password %}
+        <div class="pd-account__block">
+          <p class="td-quiet">Password</p>
+          <div class="pd-account__actions">
+            <button type="button" class="td-btn td-btn--sm td-btn--outline" id="resetPasswordBtn">
+              <span class="material-symbols-outlined">mail</span>
+              Send reset email
+            </button>
+            <button type="button" class="td-btn td-btn--sm td-btn--outline" id="generatePasswordBtn">
+              <span class="material-symbols-outlined">password</span>
+              Generate
+            </button>
+          </div>
+          <div id="generatedPasswordContainer" class="pd-generated d-none">
+            <div class="pd-generated__row">
+              <strong>Generated password</strong>
+              <button type="button" class="td-btn td-btn--sm td-btn--outline" id="copyPasswordBtn">
+                <span class="material-symbols-outlined">content_copy</span>
+                Copy
+              </button>
+            </div>
+            <code class="pd-generated__value" id="generatedPassword"></code>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if can_toggle_phone_login %}
+        <div class="pd-account__block">
+          <p class="td-quiet">Phone login access</p>
+          <div class="pd-account__actions pd-account__actions--row">
+            <label class="pd-check" for="allowPhoneLoginSwitch">
+              <input type="checkbox" id="allowPhoneLoginSwitch"{% if profile_user.allow_phone_login %} checked{% endif %}>
+              Allow phone login
+            </label>
+            <button type="button" class="td-btn td-btn--sm td-btn--primary" id="updatePhoneLoginBtn">Save</button>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if can_delete_user %}
+        <div class="pd-account__block">
+          <button type="button" class="td-btn td-btn--sm td-btn--outline td-btn--danger-outline" id="deleteUserBtn" data-bs-toggle="modal" data-bs-target="#deleteUserModal">
+            Delete user
+          </button>
+        </div>
+        {% endif %}
+      </aside>
+      {% endif %}
+
+      <section class="pd-side-card pd-side-card--desktop" aria-label="Activity and spaces">
+        {% include "core/partials/people_activity_spaces.html" with tab_prefix="pd-desktop" %}
+      </section>
+    </div>
+
+  </div>
+
+  <div class="td-drawer-backdrop" data-td-drawer-close hidden></div>
+
+  <aside id="td-drawer-overview" class="td-drawer" aria-hidden="true" role="dialog" aria-labelledby="td-drawer-overview-title">
+    <div class="td-drawer__head">
+      <div class="td-drawer__heading">
+        <h2 id="td-drawer-overview-title" class="td-drawer__title">Activity & Spaces</h2>
+        <p class="td-drawer__subtitle">Ticket activity and space access for this person.</p>
+      </div>
+      <button type="button" class="td-icon-btn" data-td-drawer-close aria-label="Close">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <div class="td-drawer__body">
+      {% include "core/partials/people_activity_spaces.html" with tab_prefix="pd-drawer" %}
+    </div>
+  </aside>
+
+  {% if can_delete_user %}
+  <div class="modal fade" id="deleteUserModal" tabindex="-1" aria-labelledby="deleteUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="deleteUserModalLabel">Confirm user deletion</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="pd-modal-summary">
+            <p><strong>Name:</strong> {{ profile_user.get_full_name|default:profile_user.get_short_name|default:"User" }}</p>
+            {% if profile_user.email %}<p><strong>Email:</strong> {{ profile_user.email }}</p>{% endif %}
+            {% if profile_user.phone_number %}<p><strong>Phone:</strong> {{ profile_user.phone_number }}</p>{% endif %}
+            <p><strong>Role:</strong> {{ profile_user.get_user_type_display }}</p>
+          </div>
+          <label for="deleteConfirmInput" class="form-label">
+            Type the user's name exactly to confirm deletion:
+          </label>
+          <input type="text"
+                 class="form-control"
+                 id="deleteConfirmInput"
+                 placeholder="Enter user's name to confirm"
+                 autocomplete="off">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="td-btn td-btn--outline" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="td-btn td-btn--danger" id="confirmDeleteBtn" disabled>Delete permanently</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endwith %}
+{% endblock content %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const page = document.querySelector('.pd-page');
+    if (!page) return;
+
+    const userId = page.getAttribute('data-user-id');
+    const userName = page.getAttribute('data-user-name') || '';
+    let allowPhoneLogin = page.getAttribute('data-allow-phone-login') === 'true';
+
+    const resetPasswordBtn = document.getElementById('resetPasswordBtn');
+    const generatePasswordBtn = document.getElementById('generatePasswordBtn');
+    const copyPasswordBtn = document.getElementById('copyPasswordBtn');
+    const allowPhoneLoginSwitch = document.getElementById('allowPhoneLoginSwitch');
+    const updatePhoneLoginBtn = document.getElementById('updatePhoneLoginBtn');
+    const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+    const deleteConfirmInput = document.getElementById('deleteConfirmInput');
+    const generatedPasswordContainer = document.getElementById('generatedPasswordContainer');
+    const generatedPassword = document.getElementById('generatedPassword');
+
+    function getCsrfToken() {
+        return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+               document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+    }
+
+    (function initTabs() {
+        document.querySelectorAll('[data-pd-tabs]').forEach(function (root) {
+            const tabs = root.querySelectorAll('[data-pd-tab]');
+            const panels = root.querySelectorAll('[data-pd-panel]');
+
+            function activate(name) {
+                tabs.forEach(function (tab) {
+                    const on = tab.getAttribute('data-pd-tab') === name;
+                    tab.classList.toggle('is-active', on);
+                    tab.setAttribute('aria-selected', on ? 'true' : 'false');
+                });
+                panels.forEach(function (panel) {
+                    const on = panel.getAttribute('data-pd-panel') === name;
+                    panel.classList.toggle('is-active', on);
+                    panel.hidden = !on;
+                });
+            }
+
+            tabs.forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    activate(tab.getAttribute('data-pd-tab'));
+                });
+            });
+        });
+    })();
+
+    (function initDrawers() {
+        const backdrop = document.querySelector('.td-drawer-backdrop');
+        const drawers = {
+            overview: document.getElementById('td-drawer-overview'),
+        };
+
+        function closeAll() {
+            Object.values(drawers).forEach(function (el) {
+                if (!el) return;
+                el.classList.remove('is-open');
+                el.setAttribute('aria-hidden', 'true');
+            });
+            if (backdrop) {
+                backdrop.hidden = true;
+                backdrop.classList.remove('is-open');
+            }
+            document.body.classList.remove('td-drawer-open');
+        }
+
+        function openDrawer(name) {
+            const el = drawers[name];
+            if (!el) return;
+            closeAll();
+            el.classList.add('is-open');
+            el.setAttribute('aria-hidden', 'false');
+            if (backdrop) {
+                backdrop.hidden = false;
+                backdrop.classList.add('is-open');
+            }
+            document.body.classList.add('td-drawer-open');
+        }
+
+        document.querySelectorAll('[data-td-drawer]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                openDrawer(btn.getAttribute('data-td-drawer'));
+            });
+        });
+
+        document.querySelectorAll('[data-td-drawer-close]').forEach(function (btn) {
+            btn.addEventListener('click', closeAll);
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeAll();
+        });
+    })();
+
+    if (resetPasswordBtn) {
+        resetPasswordBtn.addEventListener('click', function () {
+            if (!confirm('Send a password reset email to this user?')) return;
+            resetPasswordBtn.disabled = true;
+            const original = resetPasswordBtn.innerHTML;
+            resetPasswordBtn.innerHTML = '<span class="material-symbols-outlined">progress_activity</span> Sending...';
+            fetch('{% url "core:regenerate_password" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCsrfToken()
+                },
+                body: `user_id=${encodeURIComponent(userId)}`
+            })
+            .then((response) => response.json())
+            .then((data) => {
+                if (data.success) window.location.reload();
+                else alert('Error: ' + data.message);
+            })
+            .catch(() => alert('An error occurred while sending the password reset email.'))
+            .finally(() => {
+                resetPasswordBtn.disabled = false;
+                resetPasswordBtn.innerHTML = original;
+            });
+        });
+    }
+
+    if (generatePasswordBtn) {
+        generatePasswordBtn.addEventListener('click', function () {
+            if (!confirm('Generate a new password for this user? This replaces their current password.')) return;
+            generatePasswordBtn.disabled = true;
+            const original = generatePasswordBtn.innerHTML;
+            generatePasswordBtn.innerHTML = '<span class="material-symbols-outlined">progress_activity</span> Generating...';
+            fetch('{% url "core:generate_password" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCsrfToken()
+                },
+                body: `user_id=${encodeURIComponent(userId)}`
+            })
+            .then((response) => response.json())
+            .then((data) => {
+                if (data.success) {
+                    generatedPassword.textContent = data.password;
+                    generatedPasswordContainer.classList.remove('d-none');
+                    copyPasswordBtn.setAttribute('data-password', data.password);
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(() => alert('An error occurred while generating the password.'))
+            .finally(() => {
+                generatePasswordBtn.disabled = false;
+                generatePasswordBtn.innerHTML = original;
+            });
+        });
+    }
+
+    if (copyPasswordBtn) {
+        copyPasswordBtn.addEventListener('click', function () {
+            const password = copyPasswordBtn.getAttribute('data-password') || generatedPassword.textContent;
+            if (!password) return;
+            navigator.clipboard.writeText(password).then(() => {
+                const original = copyPasswordBtn.innerHTML;
+                copyPasswordBtn.innerHTML = '<span class="material-symbols-outlined">check</span> Copied';
+                setTimeout(() => { copyPasswordBtn.innerHTML = original; }, 1500);
+            }).catch(() => alert('Could not copy password.'));
+        });
+    }
+
+    if (updatePhoneLoginBtn && allowPhoneLoginSwitch) {
+        updatePhoneLoginBtn.addEventListener('click', function () {
+            if (allowPhoneLoginSwitch.checked === allowPhoneLogin) {
+                alert('No changes to save.');
+                return;
+            }
+            updatePhoneLoginBtn.disabled = true;
+            allowPhoneLoginSwitch.disabled = true;
+            const original = updatePhoneLoginBtn.innerHTML;
+            updatePhoneLoginBtn.innerHTML = 'Saving...';
+            fetch('{% url "core:toggle_phone_login" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCsrfToken()
+                },
+                body: `user_id=${encodeURIComponent(userId)}`
+            })
+            .then((response) => response.json())
+            .then((data) => {
+                if (data.success) {
+                    window.location.reload();
+                } else {
+                    allowPhoneLoginSwitch.checked = allowPhoneLogin;
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(() => {
+                allowPhoneLoginSwitch.checked = allowPhoneLogin;
+                alert('An error occurred while updating phone login setting.');
+            })
+            .finally(() => {
+                updatePhoneLoginBtn.disabled = false;
+                allowPhoneLoginSwitch.disabled = false;
+                updatePhoneLoginBtn.innerHTML = original;
+            });
+        });
+    }
+
+    if (deleteConfirmInput && confirmDeleteBtn) {
+        deleteConfirmInput.addEventListener('input', function () {
+            confirmDeleteBtn.disabled = deleteConfirmInput.value.trim().toLowerCase() !== userName.trim().toLowerCase();
+        });
+
+        confirmDeleteBtn.addEventListener('click', function () {
+            confirmDeleteBtn.disabled = true;
+            const original = confirmDeleteBtn.innerHTML;
+            confirmDeleteBtn.innerHTML = 'Deleting...';
+            fetch('{% url "core:delete_user" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCsrfToken()
+                },
+                body: `user_id=${encodeURIComponent(userId)}&confirm_text=${encodeURIComponent(deleteConfirmInput.value.trim())}`
+            })
+            .then((response) => response.json())
+            .then((data) => {
+                if (data.success) {
+                    window.location.href = '{% url "core:people_list" %}';
+                } else {
+                    alert('Error: ' + data.message);
+                    confirmDeleteBtn.disabled = false;
+                    confirmDeleteBtn.innerHTML = original;
+                }
+            })
+            .catch(() => {
+                alert('An error occurred while deleting the user.');
+                confirmDeleteBtn.disabled = false;
+                confirmDeleteBtn.innerHTML = original;
+            });
+        });
+    }
+});
+</script>
+{% endblock scripts %}

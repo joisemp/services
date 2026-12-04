@@ -1,0 +1,130 @@
+{% extends "sidebar_base.html" %}
+{% load static %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block navbar %}
+{% include "navbar.html" %}
+{% endblock %}
+
+{% block sidebar %}
+{% if user.is_central_admin %}
+{% include "central_admin/sidebar.html" %}
+{% elif user.is_space_admin %}
+{% include "space_admin/sidebar.html" %}
+{% elif user.is_supervisor %}
+{% include "supervisor/sidebar.html" %}
+{% elif user.is_maintainer %}
+{% include "maintainer/sidebar.html" %}
+{% elif user.is_reviewer %}
+{% include "reviewer/sidebar.html" %}
+{% elif user.is_transport_incharge %}
+{% include "transport_incharge/sidebar.html" %}
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="notif-page">
+    <header class="notif-page__header">
+        <div class="notif-page__text">
+            <h1 class="notif-page__title">Notifications</h1>
+            <p class="notif-page__sub">Updates for tickets, tasks, and visits</p>
+        </div>
+        {% if notifications %}
+        <div class="notif-page__actions">
+            <form method="post" action="{% url 'notifications:mark_all_read' %}" id="mark-all-read-form">
+                {% csrf_token %}
+                <button type="submit" class="notif-page__btn notif-page__btn--ghost">
+                    <span class="material-symbols-outlined" aria-hidden="true">done_all</span>
+                    Mark all read
+                </button>
+            </form>
+        </div>
+        {% endif %}
+    </header>
+
+    {% if notifications %}
+    <ul class="notif-page__list">
+        {% for n in notifications %}
+        <li class="notif-page__item {% if not n.is_read %}notif-page__item--unread{% endif %}">
+            <a href="{{ n.click_path|default:'#' }}" class="notif-page__link" data-notif-id="{{ n.id }}">
+                <span class="notif-page__icon" aria-hidden="true">
+                    {% include "notifications/partials/type_icon.html" with n=n %}
+                </span>
+                <span class="notif-page__content">
+                    <span class="notif-page__item-title">{{ n.title }}</span>
+                    {% if n.body %}<span class="notif-page__item-body">{{ n.body }}</span>{% endif %}
+                    <span class="notif-page__item-meta">
+                        <span class="notif-page__type">{% include "notifications/partials/type_label.html" with n=n %}</span>
+                        <span class="notif-page__time">{{ n.created_at|timesince }} ago</span>
+                    </span>
+                </span>
+                <span class="notif-page__aside" aria-hidden="true">
+                    {% if not n.is_read %}<span class="notif-page__unread-dot"></span>{% endif %}
+                    <span class="material-symbols-outlined notif-page__chevron">chevron_right</span>
+                </span>
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+
+    {% if page_obj.has_other_pages %}
+    <nav class="notif-page__pager" aria-label="Notification pages">
+        {% if page_obj.has_previous %}
+        <a class="notif-page__btn" href="?page={{ page_obj.previous_page_number }}">
+            <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+            Prev
+        </a>
+        {% endif %}
+        <span class="notif-page__pager-status">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a class="notif-page__btn" href="?page={{ page_obj.next_page_number }}">
+            Next
+            <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+        </a>
+        {% endif %}
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="notif-page__empty">
+        <span class="material-symbols-outlined notif-page__empty-icon" aria-hidden="true">notifications_off</span>
+        <span class="notif-page__empty-title">No notifications yet</span>
+        <span class="notif-page__empty-body">
+            When tickets are created, assigned, or updated, updates will appear here and in the bell menu.
+        </span>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    const form = document.getElementById('mark-all-read-form');
+    if (form) {
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+            await fetch(form.action, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': csrf || '', 'Content-Type': 'application/json' },
+                body: '{}',
+            });
+            window.location.reload();
+        });
+    }
+    document.querySelectorAll('[data-notif-id]').forEach((el) => {
+        el.addEventListener('click', () => {
+            const id = el.getAttribute('data-notif-id');
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+            fetch(`/notifications/api/${id}/read/`, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': csrf || '', 'Content-Type': 'application/json' },
+                body: '{}',
+            });
+        });
+    });
+})();
+</script>
+{% endblock %}

@@ -13,8 +13,8 @@ applyTo: "src/**/tests.py"
 - For ticket-related tests, preserve organization scoping and assert users cannot access cross-org data.
 - When testing views that render related objects, mirror production query shape (`select_related` / `prefetch_related`) when asserting counts or query-sensitive behavior.
 - Keep role-specific behavior in role-specific tests; shared authenticated behavior belongs in tests aligned with common views.
-- Prefer existing app test modules (`src/core/tests.py`, `src/ticket_management/tests.py`, `src/ticket_management/tests_firebase_notifications.py`) as pattern references.
+- Prefer existing app test modules (`src/core/tests.py`, `src/ticket_management/tests.py`, `src/notifications/tests.py`) as pattern references.
 - Link to detailed docs instead of duplicating guidance:
   - `README.md`
   - `docs/PERFORMANCE_REPORT_QUICKSTART.md`
-  - `docs/FIREBASE_NOTIFICATIONS_IMPROVEMENTS.md`
+  - `docs/WEB_PUSH_NOTIFICATIONS_SETUP.md`

@@ -1,0 +1,20 @@
+{% comment %}Expects `n` (Notification) in context. Maps notification_type → Material Symbol.{% endcomment %}
+{% with t=n.notification_type %}
+{% if t == 'ticket_created' %}
+<span class="material-symbols-outlined" aria-hidden="true">confirmation_number</span>
+{% elif t == 'ticket_assigned' %}
+<span class="material-symbols-outlined" aria-hidden="true">assignment_ind</span>
+{% elif t == 'priority_changed' %}
+<span class="material-symbols-outlined" aria-hidden="true">priority_high</span>
+{% elif t == 'review_requested' %}
+<span class="material-symbols-outlined" aria-hidden="true">rate_review</span>
+{% elif t == 'work_task_assigned' or t == 'work_task_completed' %}
+<span class="material-symbols-outlined" aria-hidden="true">task_alt</span>
+{% elif t == 'site_visit_assigned' or t == 'site_visit_completed' or t == 'site_visit_cancelled' %}
+<span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+{% elif t == 'escalated' or t == 'reopened' or t == 'resolved' or t == 'closed' or t == 'cancelled' or t == 'status_changed' %}
+<span class="material-symbols-outlined" aria-hidden="true">sync_alt</span>
+{% else %}
+<span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+{% endif %}
+{% endwith %}

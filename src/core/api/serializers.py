@@ -218,14 +218,31 @@ class UpdateSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class FCMTokenSerializer(serializers.Serializer):
-    fcm_token = serializers.CharField()
+class PushSubscriptionSerializer(serializers.Serializer):
+    endpoint = serializers.URLField(max_length=500)
+    keys = serializers.DictField(child=serializers.CharField(), allow_empty=False)
+
+    def validate_keys(self, value):
+        if not value.get('p256dh') or not value.get('auth'):
+            raise serializers.ValidationError('keys.p256dh and keys.auth are required')
+        return value
 
     def save(self, **kwargs):
-        user = self.context['request'].user
-        user.fcm_token = self.validated_data['fcm_token']
-        user.save(update_fields=['fcm_token'])
-        return user
+        from notifications.models import PushSubscription
+
+        request = self.context['request']
+        endpoint = self.validated_data['endpoint']
+        keys = self.validated_data['keys']
+        sub, _ = PushSubscription.objects.update_or_create(
+            endpoint=endpoint,
+            defaults={
+                'user': request.user,
+                'p256dh': keys['p256dh'],
+                'auth': keys['auth'],
+                'user_agent': (request.META.get('HTTP_USER_AGENT') or '')[:512],
+            },
+        )
+        return sub
 
 
 def people_annotated_queryset(organization):

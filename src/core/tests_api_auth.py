@@ -111,6 +111,25 @@ class AuthAPITests(TestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
+    def test_space_admin_rejected_on_phone_login(self):
+        space_admin = User.objects.create_user(
+            phone_number='+15550000004',
+            email='space@example.com',
+            password='SpacePass123!',
+            user_type='space_admin',
+            organization=self.org,
+            first_name='Space',
+            last_name='Admin',
+        )
+        User.objects.filter(pk=space_admin.pk).update(allow_phone_login=True)
+
+        response = self.client.post(
+            '/api/auth/login/phone/',
+            {'phone_number': '+15550000004'},
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
     def test_refresh_rotates_cookie(self):
         login = self.client.post(
             '/api/auth/login/',

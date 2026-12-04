@@ -9,7 +9,23 @@
             <img src="{% static 'images/logo.svg' %}" alt="Services">
         </div>
 
-        <div class="profile">
+        <div class="header-actions">
+            <button type="button"
+                    class="notif-bell"
+                    id="notification-bell"
+                    aria-expanded="false"
+                    aria-controls="notif-panel"
+                    aria-label="Notifications">
+                <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+                <span id="notification-unread-badge-wrap"
+                      hx-get="{% url 'notifications:unread_count' %}?format=html"
+                      hx-trigger="load, every 30s"
+                      hx-swap="innerHTML">
+                    <span id="notification-unread-badge" class="notif-badge" hidden></span>
+                </span>
+            </button>
+
+            <div class="profile">
             <div class="dropdown">
                 <button type="button" class="dropdown-toggle np-trigger" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" aria-label="Account menu">
                     <div class="profile-meta">
@@ -92,6 +108,117 @@
                     </div>
                 </div>
             </div>
+            </div>
         </div>
     </div>
 </header>
+
+<div class="notif-panel-backdrop" id="notif-panel-backdrop" hidden></div>
+<aside id="notif-panel"
+       class="notif-panel"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="notif-panel-title"
+       aria-hidden="true">
+    <div class="notif-panel__head">
+        <div class="notif-panel__heading">
+            <h2 id="notif-panel-title" class="notif-panel__title">Notifications</h2>
+            <p class="notif-panel__sub">Recent updates across tickets and tasks</p>
+        </div>
+        <div class="notif-panel__head-actions">
+            <button type="button" class="notif-panel__mark" id="notif-mark-all-read">Mark all read</button>
+            <button type="button" class="notif-panel__close" id="notif-panel-close" aria-label="Close notifications">
+                <span class="material-symbols-outlined" aria-hidden="true">close</span>
+            </button>
+        </div>
+    </div>
+    <div class="notif-panel__push">
+        <p id="push-notifications-hint" class="notif-panel__push-hint" hidden></p>
+        <button type="button"
+                class="notif-panel__push-btn"
+                id="enable-push-notifications"
+                hidden>
+            <span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>
+            Enable browser push
+        </button>
+    </div>
+    <div id="notification-panel-list"
+         class="notif-panel__list"
+         hx-get="{% url 'notifications:recent' %}?format=html"
+         hx-trigger="load, every 30s"
+         hx-swap="innerHTML">
+        <div class="notif-panel__empty notif-panel__empty--loading">
+            <span class="notif-panel__empty-body">Loading…</span>
+        </div>
+    </div>
+    <div class="notif-panel__footer">
+        <a class="notif-panel__inbox" href="{% url 'notifications:inbox' %}">
+            <span class="material-symbols-outlined" aria-hidden="true">inbox</span>
+            Open notification inbox
+            <span class="material-symbols-outlined notif-panel__inbox-chevron" aria-hidden="true">arrow_forward</span>
+        </a>
+    </div>
+</aside>
+
+<script>
+(function () {
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+    const bell = document.getElementById('notification-bell');
+    const panel = document.getElementById('notif-panel');
+    const backdrop = document.getElementById('notif-panel-backdrop');
+    const closeBtn = document.getElementById('notif-panel-close');
+    const list = document.getElementById('notification-panel-list');
+
+    function setOpen(open) {
+        if (!panel || !backdrop || !bell) return;
+        panel.classList.toggle('is-open', open);
+        backdrop.classList.toggle('is-open', open);
+        backdrop.hidden = !open;
+        panel.setAttribute('aria-hidden', open ? 'false' : 'true');
+        bell.setAttribute('aria-expanded', open ? 'true' : 'false');
+        document.body.classList.toggle('notif-panel-open', open);
+        if (open && window.htmx && list) {
+            htmx.trigger(list, 'load');
+            htmx.trigger('#notification-unread-badge-wrap', 'load');
+        }
+    }
+
+    bell?.addEventListener('click', (e) => {
+        e.preventDefault();
+        const open = !panel?.classList.contains('is-open');
+        setOpen(open);
+    });
+    closeBtn?.addEventListener('click', () => setOpen(false));
+    backdrop?.addEventListener('click', () => setOpen(false));
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && panel?.classList.contains('is-open')) {
+            setOpen(false);
+        }
+    });
+
+    const markAll = document.getElementById('notif-mark-all-read');
+    if (markAll) {
+        markAll.addEventListener('click', async () => {
+            await fetch('{% url "notifications:mark_all_read" %}', {
+                method: 'POST',
+                headers: { 'X-CSRFToken': csrf || '', 'Content-Type': 'application/json' },
+                body: '{}',
+            });
+            if (window.htmx) {
+                htmx.trigger('#notification-unread-badge-wrap', 'load');
+                htmx.trigger('#notification-panel-list', 'load');
+            }
+        });
+    }
+    list?.addEventListener('click', (e) => {
+        const link = e.target.closest('[data-notif-id]');
+        if (!link) return;
+        const id = link.getAttribute('data-notif-id');
+        fetch(`/notifications/api/${id}/read/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrf || '', 'Content-Type': 'application/json' },
+            body: '{}',
+        });
+    });
+})();
+</script>

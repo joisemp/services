@@ -300,6 +300,8 @@ $font:   'Inter', ui-sans-serif, system-ui, sans-serif;
   cursor: pointer;
   background: #fff;
   transition: background 0.12s, border-color 0.12s;
+  text-decoration: none;
+  color: inherit;
 
   // Shared inner layout
   display: flex;

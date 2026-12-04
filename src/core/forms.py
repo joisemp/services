@@ -192,7 +192,7 @@ class OrganizationWithAdminForm(BootstrapFormMixin, forms.Form):
 
 class PhoneLoginForm(BootstrapFormMixin, forms.Form):
     """
-    Login form for non-central-admin users using phone number only (passwordless)
+    Login form for non-admin users using phone number only (passwordless)
     """
     phone_number = forms.CharField(
         max_length=17,
@@ -208,7 +208,9 @@ class PhoneLoginForm(BootstrapFormMixin, forms.Form):
         
         # Check if user is eligible for phone login
         try:
-            User.objects.exclude(user_type='central_admin').get(
+            User.objects.exclude(
+                user_type__in=['central_admin', 'space_admin']
+            ).get(
                 phone_number=phone_number,
                 allow_phone_login=True,
                 is_active=True

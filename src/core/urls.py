@@ -45,6 +45,10 @@ urlpatterns = [
     path('people/toggle-phone-login/',
          views.TogglePhoneLoginView.as_view(),
          name='toggle_phone_login'),
+
+    path('people/<slug:user_slug>/',
+         views.PeopleDetailView.as_view(),
+         name='people_detail'),
     
     path('updates/', 
          views.UpdateListView.as_view(), 
@@ -93,14 +97,4 @@ urlpatterns = [
     path('switch-space/', 
          views.SpaceSwitcherView.as_view(), 
          name='switch_space'),
-    
-    # FCM Token Registration API
-    path('api/register-fcm-token/', 
-         views.RegisterFCMTokenView.as_view(), 
-         name='register_fcm_token'),
-    
-    # Firebase Configuration API
-    path('api/firebase-config/', 
-         views.FirebaseConfigView.as_view(), 
-         name='firebase_config'),
 ]

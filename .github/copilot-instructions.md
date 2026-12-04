@@ -45,15 +45,13 @@
 - Public media paths should remain under `media/public/` so storage ACL behavior in `src/config/storages.py` remains correct.
 
 ## Pitfalls
-- Missing `src/config/.env` breaks startup and notifications; ensure required `FIREBASE_*`, `SECRET_KEY`, and `ENVIRONMENT` values exist.
+- Missing `src/config/.env` breaks startup and notifications; ensure required `VAPID_*`, `SECRET_KEY`, and `ENVIRONMENT` values exist.
 - Run migrations in containerized workflow before validating UI behavior.
 - After editing SCSS, compile to CSS before considering style changes complete.
 
 ## Key References
 - Project overview and setup: `README.md`
-- Firebase setup and improvements:
-  - `docs/FIREBASE_PUSH_NOTIFICATIONS_SETUP.md`
-  - `docs/FIREBASE_NOTIFICATIONS_IMPROVEMENTS.md`
+- Web Push / in-app notifications: `docs/WEB_PUSH_NOTIFICATIONS_SETUP.md`
 - Image processing and storage behavior: `docs/IMAGE_HANDLING_COMPLETE_GUIDE.md`
 - Form submit behavior and anti-double-submit utility: `docs/FORM_SUBMIT_HANDLER_USAGE.md`
 - Performance reporting:

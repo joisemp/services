@@ -1,0 +1,26 @@
+{% if notifications %}
+{% for n in notifications %}
+<a href="{{ n.click_path|default:'#' }}"
+   class="notif-panel__item {% if not n.is_read %}notif-panel__item--unread{% endif %}"
+   data-notif-id="{{ n.id }}">
+    <span class="notif-panel__icon" aria-hidden="true">
+        {% include "notifications/partials/type_icon.html" with n=n %}
+    </span>
+    <span class="notif-panel__content">
+        <span class="notif-panel__item-title">{{ n.title }}</span>
+        {% if n.body %}<span class="notif-panel__item-body">{{ n.body }}</span>{% endif %}
+        <span class="notif-panel__meta">
+            <span class="notif-panel__type">{% include "notifications/partials/type_label.html" with n=n %}</span>
+            <span class="notif-panel__time">{{ n.created_at|timesince }} ago</span>
+        </span>
+    </span>
+    {% if not n.is_read %}<span class="notif-panel__dot" aria-label="Unread"></span>{% endif %}
+</a>
+{% endfor %}
+{% else %}
+<div class="notif-panel__empty">
+    <span class="material-symbols-outlined notif-panel__empty-icon" aria-hidden="true">notifications_off</span>
+    <span class="notif-panel__empty-title">You're all caught up</span>
+    <span class="notif-panel__empty-body">New ticket and task updates will show up here.</span>
+</div>
+{% endif %}

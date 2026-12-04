@@ -1,0 +1,23 @@
+{% if spaces %}
+<ul class="pd-space-list">
+  {% for space in spaces %}
+  <li>
+    <a href="{% url 'core:space_detail' space_slug=space.slug %}" class="pd-space-link">
+      <span class="pd-space-link__mark" aria-hidden="true">
+        <span class="material-symbols-outlined">apartment</span>
+      </span>
+      <span class="pd-space-link__body">
+        <span class="pd-space-link__name">{{ space.name }}</span>
+        {% if space.label %}<span class="pd-space-link__meta">{{ space.label }}</span>{% endif %}
+      </span>
+      <span class="material-symbols-outlined pd-space-link__chevron">chevron_right</span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="td-quiet">
+  Not assigned to any spaces.
+  <a href="{% url 'core:space_list' %}" class="td-text-link">Browse spaces</a>
+</p>
+{% endif %}
