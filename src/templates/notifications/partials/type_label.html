@@ -1,0 +1,5 @@
+{% spaceless %}
+{% with t=n.notification_type %}
+{% if t == 'ticket_created' %}New ticket{% elif t == 'ticket_assigned' %}Assigned{% elif t == 'priority_changed' %}Priority{% elif t == 'review_requested' %}Review{% elif t == 'work_task_assigned' %}Work task{% elif t == 'work_task_completed' %}Task done{% elif t == 'site_visit_assigned' %}Site visit{% elif t == 'site_visit_completed' %}Visit done{% elif t == 'site_visit_cancelled' %}Visit cancelled{% elif t == 'escalated' %}Escalated{% elif t == 'reopened' %}Reopened{% elif t == 'resolved' %}Resolved{% elif t == 'closed' %}Closed{% elif t == 'cancelled' %}Cancelled{% elif t == 'status_changed' %}Status{% else %}Update{% endif %}
+{% endwith %}
+{% endspaceless %}

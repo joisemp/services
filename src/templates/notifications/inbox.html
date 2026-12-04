@@ -23,47 +23,77 @@
 {% endif %}
 {% endblock %}
 
-{% block styles %}
-<link rel="stylesheet" href="{% static 'styles/components/notifications.css' %}">
-{% endblock %}
-
 {% block content %}
-<div class="container-fluid py-3 notif-inbox">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h4 mb-0">Notifications</h1>
-        <form method="post" action="{% url 'notifications:mark_all_read' %}" id="mark-all-read-form">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-sm btn-outline-secondary">Mark all read</button>
-        </form>
-    </div>
+<div class="notif-page">
+    <header class="notif-page__header">
+        <div class="notif-page__text">
+            <h1 class="notif-page__title">Notifications</h1>
+            <p class="notif-page__sub">Updates for tickets, tasks, and visits</p>
+        </div>
+        {% if notifications %}
+        <div class="notif-page__actions">
+            <form method="post" action="{% url 'notifications:mark_all_read' %}" id="mark-all-read-form">
+                {% csrf_token %}
+                <button type="submit" class="notif-page__btn notif-page__btn--ghost">
+                    <span class="material-symbols-outlined" aria-hidden="true">done_all</span>
+                    Mark all read
+                </button>
+            </form>
+        </div>
+        {% endif %}
+    </header>
 
     {% if notifications %}
-    <ul class="list-group notif-inbox__list">
+    <ul class="notif-page__list">
         {% for n in notifications %}
-        <li class="list-group-item notif-inbox__item {% if not n.is_read %}notif-inbox__item--unread{% endif %}">
-            <a href="{{ n.click_path|default:'#' }}" class="notif-inbox__link" data-notif-id="{{ n.id }}">
-                <div class="notif-inbox__title">{{ n.title }}</div>
-                {% if n.body %}<div class="notif-inbox__body">{{ n.body }}</div>{% endif %}
-                <div class="notif-inbox__meta">{{ n.created_at }}</div>
+        <li class="notif-page__item {% if not n.is_read %}notif-page__item--unread{% endif %}">
+            <a href="{{ n.click_path|default:'#' }}" class="notif-page__link" data-notif-id="{{ n.id }}">
+                <span class="notif-page__icon" aria-hidden="true">
+                    {% include "notifications/partials/type_icon.html" with n=n %}
+                </span>
+                <span class="notif-page__content">
+                    <span class="notif-page__item-title">{{ n.title }}</span>
+                    {% if n.body %}<span class="notif-page__item-body">{{ n.body }}</span>{% endif %}
+                    <span class="notif-page__item-meta">
+                        <span class="notif-page__type">{% include "notifications/partials/type_label.html" with n=n %}</span>
+                        <span class="notif-page__time">{{ n.created_at|timesince }} ago</span>
+                    </span>
+                </span>
+                <span class="notif-page__aside" aria-hidden="true">
+                    {% if not n.is_read %}<span class="notif-page__unread-dot"></span>{% endif %}
+                    <span class="material-symbols-outlined notif-page__chevron">chevron_right</span>
+                </span>
             </a>
         </li>
         {% endfor %}
     </ul>
+
     {% if page_obj.has_other_pages %}
-    <nav class="mt-3">
-        <ul class="pagination pagination-sm">
-            {% if page_obj.has_previous %}
-            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Prev</a></li>
-            {% endif %}
-            <li class="page-item disabled"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
-            {% if page_obj.has_next %}
-            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
-            {% endif %}
-        </ul>
+    <nav class="notif-page__pager" aria-label="Notification pages">
+        {% if page_obj.has_previous %}
+        <a class="notif-page__btn" href="?page={{ page_obj.previous_page_number }}">
+            <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+            Prev
+        </a>
+        {% endif %}
+        <span class="notif-page__pager-status">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a class="notif-page__btn" href="?page={{ page_obj.next_page_number }}">
+            Next
+            <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+        </a>
+        {% endif %}
     </nav>
     {% endif %}
+
     {% else %}
-    <p class="text-muted">No notifications yet.</p>
+    <div class="notif-page__empty">
+        <span class="material-symbols-outlined notif-page__empty-icon" aria-hidden="true">notifications_off</span>
+        <span class="notif-page__empty-title">No notifications yet</span>
+        <span class="notif-page__empty-body">
+            When tickets are created, assigned, or updated, updates will appear here and in the bell menu.
+        </span>
+    </div>
     {% endif %}
 </div>
 {% endblock %}
