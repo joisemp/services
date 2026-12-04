@@ -60,9 +60,9 @@ python manage.py migrate notifications
 ## 4. Browser setup
 
 1. Hard reload the app — first visit after the VAPID rollout auto-unregisters leftover Firebase service workers (`pwa-register.js`); clear site data only if notification permission was denied or an installed PWA stays stuck
-2. Allow notifications when prompted
-3. Confirm `POST /notifications/api/subscribe/` succeeds in Network tab
-4. Create a ticket — recipients get an inbox row; subscribed devices get a Web Push
+2. Open the bell menu and tap **Enable browser push** if shown (browsers often block auto permission prompts), then Allow
+3. Confirm `POST /notifications/api/subscribe/` succeeds in Network tab — without a `PushSubscription` row for that user, inbox still works but push will not
+4. Create/assign a ticket — recipients get an inbox row; subscribed devices get a Web Push
 
 ## 5. Architecture
 

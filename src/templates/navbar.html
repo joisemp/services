@@ -31,6 +31,15 @@
                         <span>Notifications</span>
                         <button type="button" class="btn btn-link btn-sm p-0" id="notif-mark-all-read">Mark all read</button>
                     </div>
+                    <div class="notif-dropdown__push px-3 py-2 border-bottom">
+                        <p id="push-notifications-hint" class="small text-muted mb-2" hidden></p>
+                        <button type="button"
+                                class="btn btn-sm btn-outline-primary w-100"
+                                id="enable-push-notifications"
+                                hidden>
+                            Enable browser push
+                        </button>
+                    </div>
                     <div id="notification-dropdown-list"
                          hx-get="{% url 'notifications:recent' %}?format=html"
                          hx-trigger="load, every 30s, revealed"
