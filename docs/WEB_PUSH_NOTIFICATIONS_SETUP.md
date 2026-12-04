@@ -59,7 +59,7 @@ python manage.py migrate notifications
 
 ## 4. Browser setup
 
-1. Hard reload the app (unregister old Firebase service worker if present: DevTools → Application → Service Workers)
+1. Hard reload the app — first visit after the VAPID rollout auto-unregisters leftover Firebase service workers (`pwa-register.js`); clear site data only if notification permission was denied or an installed PWA stays stuck
 2. Allow notifications when prompted
 3. Confirm `POST /notifications/api/subscribe/` succeeds in Network tab
 4. Create a ticket — recipients get an inbox row; subscribed devices get a Web Push
